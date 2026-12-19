@@ -1,6 +1,0 @@
-• HTTPS can use your own certificate (.p12/.pfx), so browsers trust the stream without a warning
-• Error notifications now show their text and a working Copy button while streaming
-• Tapping the notification brings Miroir back instead of opening a second copy
-• If the port is taken, the app says so and stops instead of showing a dead "live" stream
-• New QR code icon
-• Notification titles no longer repeat the app name

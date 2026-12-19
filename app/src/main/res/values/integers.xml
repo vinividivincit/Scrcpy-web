@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Auth rows: label above the spinner on narrow screens (vertical, match_parent) -->
-    <integer name="auth_row_orientation">1</integer>
-    <integer name="auth_label_width">-1</integer>
-</resources>

@@ -1,1 +1,0 @@
-Android-Bildschirm im WLAN an jeden Browser übertragen. Ohne Cloud und Konto.

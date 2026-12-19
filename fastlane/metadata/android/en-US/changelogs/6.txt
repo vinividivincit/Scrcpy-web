@@ -1,8 +1,0 @@
-• Screen Stream is now Miroir
-• Reorganized settings: presets, password and HTTPS on the Simple tab, everything else under Advanced
-• New resolution and bitrate options, set per preset
-• Pick which address to share and show it as a QR code
-• Status card moved above the Start button
-• Fixed the web viewer looping audio after a reconnect
-• Fixed the latency display and stalled frame detection
-• Removed the built-in update checker

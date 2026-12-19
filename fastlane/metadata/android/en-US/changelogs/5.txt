@@ -1,3 +1,0 @@
-• HTTPS mode now starts off each time the app opens, since TLS support varies across devices
-• New "Keep screen awake" option (on by default) while a stream is live
-• More HTTPS fixes on real devices: a stale key from an older version could be reused, and strict clients could reject the certificate's signature

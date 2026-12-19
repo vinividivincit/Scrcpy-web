@@ -1,5 +1,0 @@
-• Fixed the screen drawing over itself on Android 9 and older after tapping Start
-• Readable text and system bars on devices using a light system theme
-• Preset buttons no longer break "Presentation" over two lines
-• The self-signed HTTPS certificate is now issued to Miroir (browsers will ask once more)
-• If no frame was captured yet, the first viewer now gets one right away

@@ -1,6 +1,0 @@
-• Optional H.264 video and Opus audio for far less Wi-Fi traffic (MJPEG and PCM stay the default)
-• Pause the stream from the app or the notification
-• Find the stream as miroir.local
-• Quick Settings tile to start and stop
-• New viewer page: snapshots, keyboard shortcuts, viewer count and a language picker
-• In 14 languages

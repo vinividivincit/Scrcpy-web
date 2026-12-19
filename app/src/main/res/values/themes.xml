@@ -1,78 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-
-    <!-- Dark (default) -->
-    <style name="Theme.Miroir" parent="Theme.MaterialComponents.NoActionBar">
-        <item name="appBackground">#0a0a0f</item>
-        <item name="appSurface">#13131a</item>
-        <item name="appSurfaceAlt">#1e1e2e</item>
-        <item name="appTrack">#1e1e40</item>
-        <item name="appPrimary">#4f8ef7</item>
-        <item name="appOnPrimary">#ffffff</item>
-        <item name="appText">#e2e2f0</item>
-        <item name="appTextMuted">#555570</item>
-        <item name="appTextHint">#33334a</item>
-        <item name="appGood">#22c55e</item>
-        <item name="appBad">#ef4444</item>
-        <item name="colorPrimary">#4f8ef7</item>
-        <item name="colorPrimaryDark">#3a6fd8</item>
-        <item name="colorAccent">#4f8ef7</item>
-        <item name="android:windowBackground">#0a0a0f</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="o_mr1">shortEdges</item>
+<resources>
+    <style name="Theme.ScrcpyWeb" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
     </style>
-
-    <!-- True black, for OLED screens -->
-    <style name="Theme.Miroir.Black">
-        <item name="appBackground">#000000</item>
-        <item name="appSurface">#0b0b10</item>
-        <item name="appSurfaceAlt">#17171f</item>
-        <item name="appTrack">#1a1a36</item>
-        <item name="android:windowBackground">#000000</item>
-    </style>
-
-    <!-- High contrast: pure black and white with a yellow accent -->
-    <style name="Theme.Miroir.HighContrast">
-        <item name="appBackground">#000000</item>
-        <item name="appSurface">#000000</item>
-        <item name="appSurfaceAlt">#262626</item>
-        <item name="appTrack">#5c5c5c</item>
-        <item name="appPrimary">#ffd60a</item>
-        <item name="appOnPrimary">#000000</item>
-        <item name="appText">#ffffff</item>
-        <item name="appTextMuted">#e0e0e0</item>
-        <item name="appTextHint">#bdbdbd</item>
-        <item name="appGood">#3dff7a</item>
-        <item name="appBad">#ff6b6b</item>
-        <item name="colorPrimary">#ffd60a</item>
-        <item name="colorPrimaryDark">#000000</item>
-        <item name="colorAccent">#ffd60a</item>
-        <item name="android:windowBackground">#000000</item>
-    </style>
-
-    <style name="Theme.Miroir.Light" parent="Theme.MaterialComponents.Light.NoActionBar">
-        <item name="appBackground">#f4f4f8</item>
-        <item name="appSurface">#ffffff</item>
-        <item name="appSurfaceAlt">#e4e4ee</item>
-        <item name="appTrack">#c8d6f6</item>
-        <item name="appPrimary">#2f6fe0</item>
-        <item name="appOnPrimary">#ffffff</item>
-        <item name="appText">#1a1a26</item>
-        <item name="appTextMuted">#62627a</item>
-        <item name="appTextHint">#9a9ab0</item>
-        <item name="appGood">#15803d</item>
-        <item name="appBad">#dc2626</item>
-        <item name="colorPrimary">#2f6fe0</item>
-        <item name="colorPrimaryDark">#2457b8</item>
-        <item name="colorAccent">#2f6fe0</item>
-        <item name="android:windowBackground">#f4f4f8</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="o_mr1">shortEdges</item>
-    </style>
-
-    <!-- Material You: real colors in values-v31, these only keep older builds compiling -->
-    <style name="Theme.Miroir.You"/>
-    <style name="Theme.Miroir.You.Light" parent="Theme.Miroir.Light"/>
 </resources>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Room for the label and spinner side by side (horizontal, 0dp + weight) -->
-    <integer name="auth_row_orientation">0</integer>
-    <integer name="auth_label_width">0</integer>
-</resources>

@@ -1,7 +1,0 @@
-• New theme picker: follow system, light, dark, true black, high contrast, and Material You on Android 12+
-• Cleaner QR code and address dialogs that match the chosen theme
-• The web viewer shows the real ping and colors the live dot by connection health
-• The browser tab title shows the connection status
-• The notification shows how many viewers are watching
-• Fixed the viewer getting stuck while reconnecting and leaking audio
-• Fixed a crash when streaming was stopped twice at the same time

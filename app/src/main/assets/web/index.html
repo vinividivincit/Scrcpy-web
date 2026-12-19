@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ScrcpyWeb</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="http-banner" class="banner hidden">
+    <span>Running over plain HTTP (MSE fallback). Switch to HTTPS for ultra-low-latency WebCodecs.</span>
+    <button id="btn-switch-https" type="button">Open HTTPS</button>
+    <button id="btn-dismiss-banner" type="button" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <div id="status-bar">
+    <span class="dot" id="status-dot"></span>
+    <span id="status-device">Connecting…</span>
+    <span class="pill" id="status-mode">—</span>
+    <span class="pill" id="status-res">—</span>
+    <span class="pill" id="status-fps">0 fps</span>
+    <span class="pill" id="status-rtt">—</span>
+  </div>
+
+  <main id="stage">
+    <div id="screen-wrap">
+      <canvas id="video-canvas" class="hidden" tabindex="0"></canvas>
+      <video id="video-el" class="hidden" autoplay playsinline muted></video>
+      <audio id="audio-el" autoplay muted></audio>
+      <div id="waiting-overlay">
+        <div class="spinner"></div>
+        <p id="waiting-text">Connecting to phone…</p>
+      </div>
+    </div>
+  </main>
+
+  <nav id="toolbar" aria-label="Device controls">
+    <button data-action="back" title="Back (Right-click)">&#9664;</button>
+    <button data-action="home" title="Home (Middle-click)">&#9679;</button>
+    <button data-action="recents" title="Recents">&#9632;</button>
+    <span class="sep"></span>
+    <button data-action="power" title="Power">&#x23FB;</button>
+    <button data-action="vol-up" title="Volume Up">Vol+</button>
+    <button data-action="vol-down" title="Volume Down">Vol&minus;</button>
+    <button data-action="rotate" title="Rotate">&#x21BB;</button>
+    <button data-action="notif" title="Notifications">&#x1F514;</button>
+    <button data-action="screen-toggle" id="btn-screen-toggle" title="Toggle Phone Screen">Scr Off</button>
+    <button data-action="audio-toggle" id="btn-audio-toggle" title="Mute/Unmute Audio">Muted</button>
+    <button data-action="clipboard" title="Clipboard">Clip</button>
+    <button data-action="fullscreen" title="Fullscreen">&#x26F6;</button>
+    <button data-action="reconnect" title="Reconnect">&#x27F3;</button>
+  </nav>
+
+  <div id="pin-overlay" class="modal hidden">
+    <form id="pin-form" class="card">
+      <h1>ScrcpyWeb</h1>
+      <p>Enter the 6-digit PIN shown on your phone</p>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off" required />
+      <p id="pin-error" class="error hidden"></p>
+      <button type="submit" class="primary">Connect</button>
+    </form>
+  </div>
+
+  <div id="clipboard-modal" class="modal hidden">
+    <div class="card">
+      <h2>Clipboard Sync</h2>
+      <textarea id="clipboard-text" rows="5" placeholder="Text to send to phone…"></textarea>
+      <div class="row">
+        <button id="btn-clip-pull" type="button">Pull</button>
+        <button id="btn-clip-send" type="button" class="primary">Send</button>
+        <button id="btn-clip-paste" type="button" class="primary">Send &amp; Paste</button>
+        <button id="btn-clip-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

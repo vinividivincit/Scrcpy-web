@@ -1,162 +1,68 @@
-<p align="center">
-  <img src="graphics/icon.svg" width="128" height="128" alt="Miroir logo" />
-</p>
+# ScrcpyWeb
 
-# Miroir
+> **Fork & Inspiration:** This project is a fork inspired by **[P6g9YHK6/Miroir](https://github.com/P6g9YHK6/Miroir)**. Miroir pioneered lightweight, completely local phone-to-browser mirroring over Wi-Fi using Android's `MediaProjection` API. This fork re-imagines that idea using **Shizuku + `scrcpy-server`** to add **full remote control**, **Opus audio forwarding**, **clipboard sync**, and **no `MediaProjection` prompt** while keeping the entire stack 100% self-hosted on the phone.
 
-[![CI](https://github.com/P6g9YHK6/Miroir/actions/workflows/build.yml/badge.svg)](https://github.com/P6g9YHK6/Miroir/actions/workflows/build.yml)
-[![F-Droid](https://img.shields.io/f-droid/v/com.miroir)](https://f-droid.org/packages/com.miroir/)
-[![GitHub release](https://img.shields.io/github/v/release/P6g9YHK6/Miroir)](https://github.com/P6g9YHK6/Miroir/releases/latest)
-![Android 6.0+](https://img.shields.io/badge/Android-6.0%2B-3DDC84?logo=android&logoColor=white)
-[![License](https://img.shields.io/github/license/P6g9YHK6/Miroir)](LICENSE)
+A completely self-hosted Android app that runs **`scrcpy-server` directly on your phone via Shizuku** and serves a zero-dependency **browser-based remote control client** over your local Wi-Fi network.
 
-*Miroir, miroir, on the wall, stream my screen to one and all.*
-
-<p align="center">
-  <a href="https://f-droid.org/packages/com.miroir/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80" /></a>
-  <a href="https://github.com/P6g9YHK6/Miroir/releases/latest"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="80" /></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/P6g9YHK6/Miroir"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80" /></a>
-</p>
-
-Stream your Android screen to any browser on your local Wi-Fi. No accounts, no cloud, no cables: tap Start, share the URL, and anyone on the same network can watch.
-
-<p align="center">
-  <img src="graphics/hero.png" alt="Miroir streaming a phone screen to a browser on the same Wi-Fi" />
-</p>
-
-<p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" alt="Home screen with presets" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" alt="Streaming live with a PIN" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" alt="Advanced settings" />
-</p>
-
----
+No PC, no Docker container, no cloud, no accounts, and no `MediaProjection` prompt.
 
 ## Features
 
-- **Video and audio** in any browser, no plugins (audio needs Android 10+)
-- **Optional H.264 and Opus** for much less Wi-Fi traffic, with MJPEG and PCM still the default
-- **Presets**: Presentation, Gaming, Dashboard and Low Bandwidth
-- **Tunable**: 5 to 60 fps, 480p to 1080p, quality or bitrate, audio format, port
-- **Pause** from the app or the notification: viewers see a "Paused" card, never your screen
-- **Find it as `miroir.local`** on the network, no IP to type
-- **Optional PIN or Basic Auth**, and HTTPS with a self-signed or your own certificate
-- **Follows rotation and foldables**, restarts and reconnects on its own
-- **Quick Settings tile** and **launcher shortcuts** to start, stop or pick a preset (also usable from ADB)
-- **A viewer that gets out of the way**: controls hide while you watch; snapshot, fullscreen and mute with S, F and M
-- **14 languages**: the viewer page uses the phone's language, and each viewer can pick another
-- **Light on the battery**: only encodes while someone is watching
-- **Local only**: no internet needed
+- **100% On-Device**: Bundles upstream `scrcpy-server-v3.3.1` and serves the browser UI directly from the phone.
+- **Full Remote Control**: Multi-touch, mouse click/drag, scroll wheel, right-click = Back, middle-click = Home, keyboard input, navigation keys, volume, power, rotate, notifications, and physical screen-off toggle.
+- **Audio Forwarding**: Opus device audio streaming.
+- **Clipboard Sync**: Bidirectional clipboard pull/send/paste between browser and phone.
+- **Dual-Mode Browser Playback**:
+  - **HTTPS (`:8443`)**: Uses **WebCodecs** (`VideoDecoder` + `AudioDecoder`) for ultra-low-latency hardware-accelerated playback (pure-Kotlin self-signed ECDSA P-256 cert with LAN IP SANs).
+  - **HTTP (`:8080`)**: Automatic **MSE** fallback (fMP4 H.264 + WebM Opus) so it works immediately with no certificate warning.
+- **Security**: 6-digit PIN authentication with brute-force rate limiting, session tokens, and QR code quick-login.
+- **Battery Friendly**: Runs on demand — `scrcpy-server` only starts when a browser connects and stops 3 seconds after the last viewer disconnects.
+- **Quick Settings Tile**: Toggle the server straight from the notification shade.
+- **SELinux-Safe Architecture**: Connects to `scrcpy-server`'s abstract UNIX sockets inside the Shizuku `UserService` (`shell` UID 2000) and bridges them to the app over an authenticated `127.0.0.1` loopback TCP server.
 
----
+## Requirements
 
-## Why a browser
+- Android 8.0+ (Android 11+ recommended for Wireless Debugging)
+- [Shizuku](https://shizuku.rikka.app/) installed and running
 
-Miracast needs Wi-Fi Direct, which many networks block, and Chromecast needs a Google account and a network that doesn't isolate clients. Both can fail on codec negotiation with no useful error.
+## Quick Start
 
-Miroir just runs a small HTTP server on the phone. If a device can open a web page, it can watch: a laptop on a projector, a smart TV, a wall tablet, a car browser.
+1. Install the built APK (`app/build/outputs/apk/debug/app-debug.apk`).
+2. Start **Shizuku** (via Wireless Debugging or root).
+3. Open **ScrcpyWeb**, tap **Grant Shizuku Permission**, and tap **Start Server**.
+4. Open the displayed **HTTPS URL** (recommended for WebCodecs) or **HTTP URL** (no cert warning) in any browser on the same Wi-Fi network, or scan the **QR code**.
+5. Enter the 6-digit **PIN** shown on your phone (if not using the QR URL).
 
-> **Tesla**: the car browser refuses private IPs (`10.x`, `172.16-31.x`, `192.168.x`), so the phone needs an address outside those ranges.
+> **Note on HTTPS:** Because the phone generates a local self-signed certificate for its LAN IP, your browser will show a one-time certificate warning on the `:8443` URL. Accept it once to unlock WebCodecs ultra-low latency.
 
----
+## Project Structure
 
-## Usage
+- `app/src/main/java/io/github/scrcpyweb/`
+  - `shizuku/` — Shizuku `UserService` (`ScrcpyShellService`) + authenticated loopback bridge
+  - `scrcpy/` — `scrcpy-server-v3.3.1` binary protocol, H.264 SPS parser, session manager
+  - `server/` — Pure-Kotlin ECDSA P-256 self-signed X.509 v3 cert generator, PIN auth, RFC 6455 WebSocket, dual HTTP/HTTPS server
+  - `service/` — Foreground service (`MirrorService`) & Quick Settings tile (`MirrorTileService`)
+- `app/src/main/assets/web/` — Zero-dependency ES-module browser client (WebCodecs + MSE fMP4/WebM fallback)
+- `app/src/main/assets/scrcpy-server` — Upstream `scrcpy-server-v3.3.1`
+- `web-tests/` — Node.js unit tests for SPS parsing, fMP4/WebM muxing, and scrcpy control encoders
 
-1. Open **Miroir** and pick a preset (or tweak the settings)
-2. Tap **Start Streaming** and accept the screen capture prompt
-3. Open the URL it shows, e.g. `http://192.168.1.42:8080`, in a browser on the same Wi-Fi. Most computers and phones also find it at `http://miroir.local:8080` (the address list in the app shows the exact name)
-
-Requires Android 6.0+.
-
-### Codecs
-
-**Advanced → Video codec** and **Audio codec** switch from MJPEG and PCM, which play everywhere, to H.264 and Opus, which need a fraction of the bandwidth. The viewer page picks whatever the phone sends.
-
-| Mode | Endpoints | Plays in |
-| --- | --- | --- |
-| MJPEG (default) | `/stream` | Any browser, VLC, Home Assistant and other MJPEG tools |
-| H.264 | `/video.mp4` (fragmented MP4) | Browsers with Media Source Extensions: Chrome, Edge, Firefox, Safari (iPhone: iOS 17.1+) |
-| PCM (default) | `/audio` (raw, format in `X-Audio-*` headers) | Any browser with Web Audio |
-| Opus | `/audio.webm`, plus `/audio` as a fallback | Chrome, Edge, Firefox |
-
-In H.264 mode `/stream` answers 503, since the screen goes straight into the hardware encoder. If the phone has no H.264 or Opus encoder, the session falls back to MJPEG or PCM and says so in the diagnostics.
-
-### Your own certificate
-
-With HTTPS on, **Advanced → Certificate → Import .p12 / .pfx** makes browsers trust the stream. The certificate must cover the address viewers open: `miroir.local` is the easiest, since it doesn't change with the phone's IP.
+## Building & Testing
 
 ```bash
-openssl pkcs12 -export -in cert.pem -inkey key.pem -out miroir.p12   # add -legacy for Android 9 and older
+# Browser JS syntax check & unit tests
+node --test web-tests/*.test.mjs
+
+# Android JVM unit tests & debug APK
+GRADLE_USER_HOME=.gradle-home ANDROID_HOME=.android-sdk ./gradlew testDebugUnitTest assembleDebug
 ```
 
-The file stays in app-private storage, excluded from backups; **Remove** goes back to the self-signed one.
+The debug APK is written to:
+`app/build/outputs/apk/debug/app-debug.apk`
 
----
+## Credits & Licenses
 
-## Tips
+- **[P6g9YHK6/Miroir](https://github.com/P6g9YHK6/Miroir)** — Original concept and upstream fork origin (`MPL-2.0`, see [LICENSE](LICENSE))
+- **[Genymobile/scrcpy](https://github.com/Genymobile/scrcpy)** — Bundled `scrcpy-server-v3.3.1` (`Apache-2.0`)
+- **[RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku)** — Rootless ADB/shell privilege bridge (`Apache-2.0`)
+- **[zxing/zxing](https://github.com/zxing/zxing)** — On-device QR code generation (`Apache-2.0`)
 
-Skip the screen capture prompt for good (undo with `default`):
-
-```bash
-adb shell appops set com.miroir PROJECT_MEDIA allow
-```
-
-Start or stop from ADB, or use a preset action (`com.miroir.PRESET_GAMING`, etc.):
-
-```bash
-adb shell am start -n com.miroir/.MainActivity -a com.miroir.START_STREAM
-```
-
----
-
-## Build
-
-Needs JDK 21 and the Android SDK (API 36). Open the folder in Android Studio, or:
-
-```bash
-git clone https://github.com/P6g9YHK6/Miroir.git && cd Miroir
-./gradlew assembleDebug
-adb install app/build/outputs/apk/debug/app-debug.apk
-```
-
-Tests:
-
-```bash
-./gradlew testDebugUnitTest lintDebug    # unit tests and lint
-scripts/device-smoke-test.sh             # end-to-end on a connected phone or emulator
-```
-
-CI runs both on every push (the device test on emulators), and a `v*` tag publishes a signed release.
-
----
-
-## Permissions
-
-| Permission | Purpose |
-| --- | --- |
-| `FOREGROUND_SERVICE` / `MEDIA_PROJECTION` | Capture the screen in the background |
-| `INTERNET` | Serve the stream on the local network |
-| `RECORD_AUDIO` | Audio capture (Android 10+, optional) |
-| `ACCESS_WIFI_STATE` | Read the local IP for the stream URL |
-| `CHANGE_WIFI_MULTICAST_STATE` | Answer `miroir.local` lookups (can be turned off in Advanced) |
-| `POST_NOTIFICATIONS` | Error notifications (Android 13+) |
-
----
-
-## Known limitations
-
-- The built-in self-signed certificate always gets a browser warning; import your own to avoid it
-- Some browsers need a tap before they play audio
-- A VPN on the phone may block local viewers; if it does, exclude Miroir in the VPN app (the app warns when a VPN is active). Viewers on the same VPN can use the phone's VPN address, listed in the address picker
-- Some Android and car browsers don't resolve `.local` names; use the IP address there
-- The viewer's "Keep this screen on" option needs HTTPS (or localhost), as browsers only allow it on secure pages
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
-
-## License
-
-[MPL-2.0](LICENSE)
-
-<p align="center"><i>Miroir, miroir, on the wall, bonjour to one and all.</i></p>

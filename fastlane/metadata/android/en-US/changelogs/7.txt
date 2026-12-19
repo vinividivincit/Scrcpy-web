@@ -1,8 +1,0 @@
-• Far less CPU and battery use: frames are only encoded when someone is watching
-• Faster, steadier viewing; one slow viewer no longer holds back the others
-• The stream keeps running when you leave the app
-• Presets now apply resolution and audio, and keep your auth and port
-• Simple tab login options now work
-• Warning when a VPN blocks local viewers
-• Fixes for rotation, Basic Auth, FPS counter and notification Stop
-• Removed the bitrate setting (had no effect)
