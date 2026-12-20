@@ -61,15 +61,5 @@ jobs:
           else
             gh release create "${RELEASE_TAG}" "${APK}" SHA256SUMS.txt \
               --title "ScrcpyWeb ${RELEASE_TAG}" \
-              --notes "Self-hosted browser-based scrcpy via Shizuku.
-
-          ### Highlights
-          - 100% on-device: bundles upstream \`scrcpy-server-v3.3.1\` and serves the web UI directly from the phone
-          - Full remote control (multi-touch, mouse, scroll, keyboard, nav keys, rotate, notifications, screen-off toggle)
-          - Opus audio forwarding and bidirectional clipboard sync
-          - Dual-mode playback: WebCodecs over self-signed HTTPS (\`:8443\`) and MSE fallback over plain HTTP (\`:8080\`)
-          - 6-digit PIN auth, rate limiting, and QR code quick-login
-
-          ### Credits
-          Fork inspired by [P6g9YHK6/Miroir](https://github.com/P6g9YHK6/Miroir) (MPL-2.0)."
+              --generate-notes
           fi
