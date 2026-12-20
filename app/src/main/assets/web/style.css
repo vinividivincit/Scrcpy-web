@@ -99,6 +99,14 @@ html, body {
   padding: 46px 12px 62px;
 }
 
+body.has-banner #status-bar {
+  top: 44px;
+}
+
+body.has-banner #stage {
+  padding-top: 82px;
+}
+
 #screen-wrap {
   position: relative;
   width: 100%;
@@ -266,4 +274,76 @@ html, body {
 
 .error {
   color: var(--err) !important;
+}
+
+.card-wide {
+  width: min(520px, calc(100vw - 24px));
+  text-align: left;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.helper-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.helper-section h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.helper-note {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: left;
+  line-height: 1.4;
+}
+
+.cmd-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cmd-row code {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #090b10;
+  border: 1px solid var(--border);
+  color: #b7d5ff;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-x: auto;
+  white-space: nowrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.copy-btn {
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  flex-shrink: 0;
+}
+
+.btn-link {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.btn-link:hover {
+  background: rgba(76, 154, 255, 0.15);
 }

@@ -156,7 +156,8 @@ class MirrorService : Service() {
                     sslContext = tls.sslContext,
                     authManager = authManager,
                     assetLoader = { path -> loadWebAsset(path) },
-                    listener = serverListener
+                    listener = serverListener,
+                    caCertPem = tls.caPem().toByteArray(Charsets.UTF_8)
                 )
                 server.start()
                 webServer = server

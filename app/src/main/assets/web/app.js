@@ -42,8 +42,11 @@ const waitingOverlay = document.getElementById('waiting-overlay');
 const waitingText = document.getElementById('waiting-text');
 
 const httpBanner = document.getElementById('http-banner');
+const btnWebCodecsHelp = document.getElementById('btn-webcodecs-help');
 const btnSwitchHttps = document.getElementById('btn-switch-https');
 const btnDismissBanner = document.getElementById('btn-dismiss-banner');
+const webCodecsModal = document.getElementById('webcodecs-modal');
+const btnWebCodecsClose = document.getElementById('btn-webcodecs-close');
 
 const pinOverlay = document.getElementById('pin-overlay');
 const pinForm = document.getElementById('pin-form');
@@ -271,7 +274,11 @@ attachInput(videoEl);
 
 // Keyboard mapping
 window.addEventListener('keydown', (e) => {
-  if (!pinOverlay.classList.contains('hidden') || !clipboardModal.classList.contains('hidden')) return;
+  if (
+    !pinOverlay.classList.contains('hidden') ||
+    !clipboardModal.classList.contains('hidden') ||
+    !webCodecsModal.classList.contains('hidden')
+  ) return;
   if (!ws || ws.readyState !== WebSocket.OPEN) return;
 
   const meta = eventMetaState(e);
@@ -289,7 +296,11 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('keyup', (e) => {
-  if (!pinOverlay.classList.contains('hidden') || !clipboardModal.classList.contains('hidden')) return;
+  if (
+    !pinOverlay.classList.contains('hidden') ||
+    !clipboardModal.classList.contains('hidden') ||
+    !webCodecsModal.classList.contains('hidden')
+  ) return;
   if (!ws || ws.readyState !== WebSocket.OPEN) return;
   const kc = KEY_CODE_MAP[e.code];
   if (kc) {
@@ -398,13 +409,53 @@ pinForm.addEventListener('submit', async (e) => {
   }
 });
 
-// Plain HTTP banner
-btnDismissBanner.addEventListener('click', () => httpBanner.classList.add('hidden'));
+// Plain HTTP banner & WebCodecs helper modal
+btnDismissBanner.addEventListener('click', () => {
+  httpBanner.classList.add('hidden');
+  document.body.classList.remove('has-banner');
+});
+btnWebCodecsHelp.addEventListener('click', () => {
+  webCodecsModal.classList.remove('hidden');
+});
+btnWebCodecsClose.addEventListener('click', () => {
+  webCodecsModal.classList.add('hidden');
+});
 btnSwitchHttps.addEventListener('click', () => {
   const port = serverInfo?.httpsPort || 8443;
   const qs = token ? `?token=${encodeURIComponent(token)}` : '';
   location.href = `https://${location.hostname}:${port}/${qs}`;
 });
+
+webCodecsModal.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-copy]');
+  if (!btn) return;
+  const target = document.getElementById(btn.dataset.copy);
+  if (!target) return;
+  try {
+    await navigator.clipboard.writeText(target.textContent);
+    const prev = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = prev; }, 1200);
+  } catch {
+    // Fallback selection
+    const range = document.createRange();
+    range.selectNodeContents(target);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+});
+
+function populateWebCodecsModal() {
+  const host = location.hostname;
+  const httpPort = serverInfo?.httpPort || (location.port || 8080);
+  const origin = `http://${host}:${httpPort}`;
+  document.getElementById('cmd-node-relay').textContent =
+    `node -e "const n=require('net');n.createServer(s=>{const u=n.connect(${httpPort},'${host}');s.pipe(u);u.pipe(s);s.on('error',()=>{});u.on('error',()=>{});}).listen(${httpPort},'127.0.0.1')"`;
+  document.getElementById('cmd-adb-fwd').textContent = `adb forward tcp:${httpPort} tcp:${httpPort}`;
+  document.getElementById('url-localhost').textContent = `http://localhost:${httpPort}`;
+  document.getElementById('cmd-http-origin').textContent = origin;
+}
 
 async function bootstrap() {
   const params = new URLSearchParams(location.search);
@@ -421,11 +472,14 @@ async function bootstrap() {
     const res = await fetch('/api/info');
     serverInfo = await res.json();
   } catch {
-    serverInfo = { requirePin: true, isHttps: location.protocol === 'https:', httpsPort: 8443 };
+    serverInfo = { requirePin: true, isHttps: location.protocol === 'https:', httpsPort: 8443, httpPort: 8080 };
   }
+
+  populateWebCodecsModal();
 
   if (!window.isSecureContext && serverInfo.httpsPort) {
     httpBanner.classList.remove('hidden');
+    document.body.classList.add('has-banner');
   }
 
   if (!serverInfo.requirePin || token) {

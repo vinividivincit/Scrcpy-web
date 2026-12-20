@@ -8,7 +8,8 @@
 </head>
 <body>
   <div id="http-banner" class="banner hidden">
-    <span>Running over plain HTTP (MSE fallback). Switch to HTTPS for ultra-low-latency WebCodecs.</span>
+    <span>HTTP mode (MSE fallback)</span>
+    <button id="btn-webcodecs-help" type="button">Unlock WebCodecs</button>
     <button id="btn-switch-https" type="button">Open HTTPS</button>
     <button id="btn-dismiss-banner" type="button" aria-label="Dismiss">&times;</button>
   </div>
@@ -70,6 +71,48 @@
         <button id="btn-clip-send" type="button" class="primary">Send</button>
         <button id="btn-clip-paste" type="button" class="primary">Send &amp; Paste</button>
         <button id="btn-clip-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="webcodecs-modal" class="modal hidden">
+    <div class="card card-wide">
+      <h2>Unlock WebCodecs (Low Latency)</h2>
+      <p class="helper-note">Browsers only allow WebCodecs on <code>https://</code> or <code>http://localhost</code>. Pick whichever works on your PC:</p>
+
+      <div class="helper-section">
+        <h3>1. Localhost Relay (Best for locked-down work PCs)</h3>
+        <p class="helper-note">Run on your PC so the browser uses <code>http://localhost</code> — no certificates needed:</p>
+        <div class="cmd-row">
+          <code id="cmd-node-relay"></code>
+          <button type="button" class="copy-btn" data-copy="cmd-node-relay">Copy</button>
+        </div>
+        <div class="cmd-row">
+          <code id="cmd-adb-fwd"></code>
+          <button type="button" class="copy-btn" data-copy="cmd-adb-fwd">Copy</button>
+        </div>
+        <p class="helper-note">Then open <code id="url-localhost"></code></p>
+      </div>
+
+      <div class="helper-section">
+        <h3>2. Chrome / Edge Flag (Plain HTTP, no relay)</h3>
+        <p class="helper-note">Add this origin under <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code> and relaunch:</p>
+        <div class="cmd-row">
+          <code id="cmd-http-origin"></code>
+          <button type="button" class="copy-btn" data-copy="cmd-http-origin">Copy</button>
+        </div>
+      </div>
+
+      <div class="helper-section">
+        <h3>3. Trust Local Root CA (Green padlock on HTTPS)</h3>
+        <p class="helper-note">On personal PCs, download and trust the phone's local CA cert once (leaf certs are 365 days):</p>
+        <div class="row">
+          <a id="link-ca-download" href="/ca.crt" download="scrcpyweb-ca.crt" class="btn-link">Download ca.crt</a>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="btn-webcodecs-close" type="button" class="primary">Close</button>
       </div>
     </div>
   </div>

@@ -34,7 +34,8 @@ class EmbeddedWebServer(
     private val sslContext: SSLContext?,
     private val authManager: AuthManager,
     private val assetLoader: (String) -> ByteArray?,
-    private val listener: WebServerListener
+    private val listener: WebServerListener,
+    private val caCertPem: ByteArray? = null
 ) {
     private val running = AtomicBoolean(false)
     private var httpServerSocket: ServerSocket? = null
@@ -234,6 +235,24 @@ class EmbeddedWebServer(
                 return
             }
 
+            // Local Root CA download route (for optional trust on personal PCs)
+            if (path == "/ca.crt" && (method == "GET" || method == "HEAD")) {
+                val pem = caCertPem
+                if (pem == null || pem.isEmpty()) {
+                    writeHttpResponse(output, 404, "Not Found", "text/plain", "CA certificate not available".toByteArray())
+                } else {
+                    writeHttpResponse(
+                        output,
+                        200,
+                        "OK",
+                        "application/x-x509-ca-cert",
+                        if (method == "HEAD") ByteArray(0) else pem,
+                        mapOf("Content-Disposition" to "attachment; filename=\"scrcpyweb-ca.crt\"")
+                    )
+                }
+                return
+            }
+
             // Static assets from assets/web/
             if (method == "GET" || method == "HEAD") {
                 val cleanPath = sanitizePath(path)
@@ -293,13 +312,17 @@ class EmbeddedWebServer(
         code: Int,
         reason: String,
         contentType: String,
-        body: ByteArray
+        body: ByteArray,
+        extraHeaders: Map<String, String> = emptyMap()
     ) {
         val header = buildString {
             append("HTTP/1.1 ").append(code).append(' ').append(reason).append("\r\n")
             append("Content-Type: ").append(contentType).append("\r\n")
             append("Content-Length: ").append(body.size).append("\r\n")
             append("Cache-Control: no-cache\r\n")
+            for ((k, v) in extraHeaders) {
+                append(k).append(": ").append(v).append("\r\n")
+            }
             append("Connection: close\r\n\r\n")
         }
         output.write(header.toByteArray(StandardCharsets.US_ASCII))

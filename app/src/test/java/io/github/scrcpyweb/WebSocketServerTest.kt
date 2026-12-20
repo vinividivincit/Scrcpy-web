@@ -23,6 +23,7 @@ class WebSocketServerTest {
         val binaryLatch = CountDownLatch(1)
         var receivedBinary = ByteArray(0)
 
+        val sampleCaPem = "-----BEGIN CERTIFICATE-----\nTEST\n-----END CERTIFICATE-----\n".toByteArray()
         val server = EmbeddedWebServer(
             httpPort = 0,
             httpsPort = 0,
@@ -39,7 +40,8 @@ class WebSocketServerTest {
                     binaryLatch.countDown()
                 }
                 override fun onClientTextMessage(client: WebSocketConnection, text: String) {}
-            }
+            },
+            caCertPem = sampleCaPem
         )
 
         server.start()
@@ -51,6 +53,15 @@ class WebSocketServerTest {
                 val resp = s.getInputStream().readBytes().toString(StandardCharsets.UTF_8)
                 assertTrue(resp.contains("200 OK"))
                 assertTrue(resp.contains("\"requirePin\":true"))
+            }
+
+            // 1b. Check /ca.crt download route
+            Socket("127.0.0.1", port).use { s ->
+                s.getOutputStream().write("GET /ca.crt HTTP/1.1\r\nHost: localhost\r\n\r\n".toByteArray())
+                val resp = s.getInputStream().readBytes().toString(StandardCharsets.UTF_8)
+                assertTrue(resp.contains("200 OK"))
+                assertTrue(resp.contains("application/x-x509-ca-cert"))
+                assertTrue(resp.contains("-----BEGIN CERTIFICATE-----"))
             }
 
             // 2. Authenticate with PIN

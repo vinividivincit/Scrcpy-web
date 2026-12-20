@@ -181,38 +181,56 @@ export class VideoPlayer {
   flushMseQueue() {
     const sb = this.sourceBuffer;
     if (!sb || sb.updating) return;
-    if (this.pendingPruneEnd !== null && this.pendingPruneEnd !== undefined) {
-      const pruneEnd = this.pendingPruneEnd;
-      this.pendingPruneEnd = null;
-      if (sb.buffered.length > 0 && pruneEnd > sb.buffered.start(0)) {
+
+    if (sb.buffered.length > 0) {
+      const start = sb.buffered.start(0);
+      const end = sb.buffered.end(sb.buffered.length - 1);
+      if (end - this.videoEl.currentTime > 0.3) {
+        this.videoEl.currentTime = Math.max(start, end - 0.05);
+      }
+      if (this.pendingPruneEnd !== null && this.pendingPruneEnd !== undefined) {
+        const pruneEnd = this.pendingPruneEnd;
+        this.pendingPruneEnd = null;
+        if (pruneEnd > start) {
+          try {
+            sb.remove(start, pruneEnd);
+            return;
+          } catch (e) {
+            console.warn('MSE prune failed:', e);
+          }
+        }
+      }
+      if (end - start > 6) {
         try {
-          sb.remove(sb.buffered.start(0), pruneEnd);
+          sb.remove(start, end - 2);
           return;
         } catch (e) {
           console.warn('MSE prune failed:', e);
         }
       }
     }
+
     if (this.mseQueue.length === 0) return;
     const chunk = this.mseQueue.shift();
     try {
       sb.appendBuffer(chunk);
-      // Keep buffer tight and seek near live edge if drifting
-      if (sb.buffered.length > 0) {
-        const end = sb.buffered.end(sb.buffered.length - 1);
-        const start = sb.buffered.start(0);
-        if (end - start > 6 && !sb.updating) {
-          // Prune on next updateend
-          this.pendingPruneEnd = end - 2;
-        }
-        if (end - this.videoEl.currentTime > 0.3) {
-          this.videoEl.currentTime = Math.max(start, end - 0.05);
-        }
-      }
       if (this.videoEl.paused) {
         this.videoEl.play().catch(() => {});
       }
     } catch (e) {
+      if (e && e.name === 'QuotaExceededError' && sb.buffered.length > 0) {
+        this.mseQueue.unshift(chunk);
+        const start = sb.buffered.start(0);
+        const end = sb.buffered.end(sb.buffered.length - 1);
+        this.pendingPruneEnd = Math.max(start + 0.1, end - 0.5);
+        try {
+          sb.remove(start, this.pendingPruneEnd);
+          this.pendingPruneEnd = null;
+        } catch (removeErr) {
+          console.warn('MSE quota prune failed:', removeErr);
+        }
+        return;
+      }
       console.warn('MSE appendBuffer failed:', e);
     }
   }

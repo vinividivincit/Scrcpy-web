@@ -4,29 +4,55 @@ import io.github.scrcpyweb.server.SelfSignedCertGenerator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.security.KeyStore
 import java.security.SecureRandom
-import java.security.cert.X509Certificate
 import javax.net.ssl.SSLContext
-import javax.net.ssl.TrustManager
-import javax.net.ssl.X509TrustManager
+import javax.net.ssl.TrustManagerFactory
 import kotlin.concurrent.thread
 
 class SelfSignedCertGeneratorTest {
 
     @Test
-    fun generatesValidX509v3CertAndCompletesTlsHandshake() {
+    fun generatesLocalRootCaAnd365DayLeafVerifiedByRealTrustManager() {
         val material = SelfSignedCertGenerator.generate(listOf("192.168.1.42"))
-        val cert = material.certificate
-        cert.checkValidity()
-        cert.verify(cert.publicKey)
-        assertEquals(3, cert.version)
+        val ca = material.caCertificate
+        val leaf = material.certificate
 
-        val sanEntries = cert.subjectAlternativeNames.map { it[1].toString() }
+        // Verify CA properties
+        ca.checkValidity()
+        ca.verify(ca.publicKey)
+        assertEquals(3, ca.version)
+        assertTrue("CA basicConstraints must be >= 0", ca.basicConstraints >= 0)
+        assertTrue(material.caPem().startsWith("-----BEGIN CERTIFICATE-----\n"))
+        assertTrue(material.caPem().trimEnd().endsWith("-----END CERTIFICATE-----"))
+
+        // Verify leaf properties
+        leaf.checkValidity()
+        leaf.verify(ca.publicKey)
+        assertEquals(3, leaf.version)
+        assertEquals("Leaf must not be a CA", -1, leaf.basicConstraints)
+
+        val dayMs = 24L * 60L * 60L * 1000L
+        val leafSpanDays = (leaf.notAfter.time - leaf.notBefore.time) / dayMs
+        assertTrue("Leaf validity ($leafSpanDays days) must be <= 367 days (under 398d browser limit)", leafSpanDays <= 367L)
+
+        val sanEntries = leaf.subjectAlternativeNames.map { it[1].toString() }
         assertTrue(sanEntries.contains("localhost"))
         assertTrue(sanEntries.contains("127.0.0.1"))
         assertTrue(sanEntries.contains("192.168.1.42"))
 
-        // Verify real TLS handshake works
+        // Real TLS handshake trusting ONLY material.caCertificate (no trust-all stub!)
+        val trustStore = KeyStore.getInstance(KeyStore.getDefaultType()).apply {
+            load(null, null)
+            setCertificateEntry("scrcpyweb-ca", ca)
+        }
+        val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply {
+            init(trustStore)
+        }
+        val clientCtx = SSLContext.getInstance("TLS").apply {
+            init(null, tmf.trustManagers, SecureRandom())
+        }
+
         val serverSocket = material.sslContext.serverSocketFactory.createServerSocket(0)
         val port = serverSocket.localPort
         var serverReceived = ""
@@ -43,14 +69,6 @@ class SelfSignedCertGeneratorTest {
             }
         }
 
-        val trustAll = arrayOf<TrustManager>(object : X509TrustManager {
-            override fun checkClientTrusted(chain: Array<X509Certificate>?, authType: String?) {}
-            override fun checkServerTrusted(chain: Array<X509Certificate>?, authType: String?) {}
-            override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
-        })
-        val clientCtx = SSLContext.getInstance("TLS").apply {
-            init(null, trustAll, SecureRandom())
-        }
         clientCtx.socketFactory.createSocket("127.0.0.1", port).use { sock ->
             sock.getOutputStream().write("ping".toByteArray())
             sock.getOutputStream().flush()

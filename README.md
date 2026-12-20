@@ -33,7 +33,23 @@ No PC, no Docker container, no cloud, no accounts, and no `MediaProjection` prom
 4. Open the displayed **HTTPS URL** (recommended for WebCodecs) or **HTTP URL** (no cert warning) in any browser on the same Wi-Fi network, or scan the **QR code**.
 5. Enter the 6-digit **PIN** shown on your phone (if not using the QR URL).
 
-> **Note on HTTPS:** Because the phone generates a local self-signed certificate for its LAN IP, your browser will show a one-time certificate warning on the `:8443` URL. Accept it once to unlock WebCodecs ultra-low latency.
+> **Note on HTTPS:** Because the phone generates a local CA and a 365-day TLS certificate for its LAN IP, your browser will show a one-time certificate warning on the `:8443` URL unless you trust the local CA.
+
+## Work PC / HTTPS Certificate Tips
+
+Managed browsers on work PCs often block self-signed HTTPS warnings. Three built-in options (also available right inside the **"Unlock WebCodecs"** button on the HTTP page):
+
+1. **Localhost Relay (best for locked-down PCs — full WebCodecs, zero certs):**
+   Browsers treat `http://localhost` as a Secure Context. Forward your PC's `127.0.0.1:8080` to the phone's `8080`, then open `http://localhost:8080`:
+   - Over USB: `adb forward tcp:8080 tcp:8080`
+   - Over Wi-Fi (Node.js):
+     ```bash
+     node -e "const n=require('net');n.createServer(s=>{const u=n.connect(8080,'<phone-ip>');s.pipe(u);u.pipe(s);s.on('error',()=>{});u.on('error',()=>{});}).listen(8080,'127.0.0.1')"
+     ```
+2. **Plain HTTP (zero setup) + optional Chrome/Edge flag:**
+   Open `http://<phone-ip>:8080` directly to use the built-in MSE fallback (with automatic buffer pruning and `QuotaExceededError` recovery). If flags aren't locked down, add `http://<phone-ip>:8080` to `chrome://flags/#unsafely-treat-insecure-origin-as-secure` to unlock WebCodecs over plain HTTP.
+3. **Trust Local Root CA (green padlock on personal PCs):**
+   Download `http://<phone-ip>:8080/ca.crt` (`scrcpyweb-ca.crt`) and import it into your OS/browser Trusted Root store once. The phone signs 365-day leaf certificates (under Chrome/Edge/Safari's 398-day max) using that persistent CA.
 
 ## Project Structure
 
